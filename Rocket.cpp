@@ -180,7 +180,7 @@ void Rocket::initialize() {
 }
 
 void Rocket::setHeading(array<double, 3> heading) {
-	// Method 1 (Fucking sucks)
+	// Method 1 (sucks)
 	/*headingIntertialFrame = heading;
 	quaternion = tools::relateVectorsToQuaternion({ 1.0, 0.0, 0.0 }, heading);
 	quaternion = tools::normalizeQuaternion(quaternion);*/
