@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Actively Controlled Rocket | Beau Haeker</title>
+<meta name="description" content="A model rocket that steers itself with four moving fins, designed, built, and flown by a team of three. Flight 1 crashed. Flight 4 steered on all three axes. By Beau Haeker, aerospace M.S. student at CU Boulder.">
+<link rel="canonical" href="https://beauhaeker.github.io/Rocket-Simulation/">
+<link rel="icon" href="data:,">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://beauhaeker.github.io/Rocket-Simulation/">
+<meta property="og:title" content="Actively Controlled Rocket | Beau Haeker">
+<meta property="og:description" content="A model rocket that steers itself with four moving fins, designed, built, and flown by a team of three. Flight 1 crashed. Flight 4 steered on all three axes.">
+<meta property="og:image" content="https://beauhaeker.github.io/Rocket-Simulation/img/preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The rocket climbing off the pad on flight 4">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root {
+  --ink: #1a2026;
+  --ink-2: #4a525c;
+  --rule: #d5dadf;
+  --wash: #f3f5f7;
+  --blue: #1f5fbf;        /* same blue as the flight line in the plots */
+  --page: 1080px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: #fff;
+  color: var(--ink);
+  font: 400 1.0625rem/1.55 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+.page { max-width: calc(var(--page) + 3rem); margin: 0 auto; padding: 0 1.5rem; }
+img, video { display: block; max-width: 100%; height: auto; }
+a { color: var(--blue); text-underline-offset: .18em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+p { margin: 0 0 1rem; max-width: 42rem; }
+h1, h2, h3 { margin: 0; line-height: 1.15; text-wrap: balance; }
+h1 { font-size: clamp(2.1rem, 6vw, 4.4rem); font-weight: 750; letter-spacing: -.025em; line-height: 1.05; }
+h2 { font-size: clamp(1.6rem, 3vw, 2.1rem); font-weight: 750; letter-spacing: -.018em; }
+h3 { font-size: 1.3rem; font-weight: 700; letter-spacing: -.01em; }
+
+/* top */
+.masthead { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .35rem 2rem; padding: 1.1rem 0; border-bottom: 1px solid var(--rule); font-size: 1rem; }
+.masthead p { margin: 0; }
+.avail { color: var(--ink-2); }
+.masthead ul { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; list-style: none; margin: 0; padding: 0; }
+.hero { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 2.5rem 3.5rem; padding: 2.75rem 0 3rem; }
+.hero .words { display: flex; flex-direction: column; }
+.intro { margin: 1.6rem 0 0; }
+.intro div { display: grid; grid-template-columns: 6.75rem minmax(0, 1fr); gap: 1.25rem; padding: .85rem 0; border-top: 1px solid var(--rule); }
+.intro dt { font-weight: 700; } .intro dd { margin: 0; }
+.intro dt, .intro dd { font-size: 1.125rem; line-height: 1.5; }
+.proof { grid-column: 1 / -1; display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 2.5rem; align-items: start; }
+.figures { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: .75rem 2.5rem; }
+.figures div { border-top: 1px solid var(--rule); padding: .6rem 0 .7rem; display: flex; flex-direction: column-reverse; justify-content: flex-end; }
+.figures dt { color: var(--ink-2); font-size: 1rem; line-height: 1.35; }
+.figures dd { margin: 0; font-size: 1.55rem; font-weight: 700; letter-spacing: -.015em; line-height: 1.25; text-wrap: balance; }
+.clip { margin: 0; }
+.clip .frame { position: relative; }
+.clip video { width: 100%; aspect-ratio: 9 / 16; object-fit: cover; background: #0b69c9; }
+.clip button { position: absolute; right: .6rem; bottom: .6rem; font: inherit; font-size: .95rem; padding: .4rem .8rem; border: 0; background: rgba(255,255,255,.94); color: var(--ink); cursor: pointer; }
+.clip.square video { aspect-ratio: 1; background: #e9e6e0; }
+.clip.square button { right: .4rem; top: .4rem; bottom: auto; font-size: .85rem; padding: .25rem .55rem; }
+.clip figcaption { padding-top: .6rem; }
+.clock { display: flex; gap: .75rem; font-weight: 650; color: var(--ink); min-height: 1.6em; }
+.clock span:first-child { font-variant-numeric: tabular-nums; min-width: 4.6rem; }
+
+.jump { display: flex; flex-wrap: wrap; gap: .4rem 2.25rem; border-top: 1px solid var(--rule); padding: .9rem 0; }
+.jump a { font-weight: 650; padding: .2rem 0; }
+
+/* sections */
+section { border-top: 3px solid var(--ink); padding: 1.4rem 0 3.5rem; scroll-margin-top: .5rem; }
+section > h2 { margin-bottom: 1.1rem; }
+figure { margin: 0; }
+figcaption { color: var(--ink-2); font-size: 1rem; line-height: 1.45; padding-top: .55rem; max-width: 42rem; }
+
+.note { max-width: 42rem; border-left: 3px solid var(--rule); padding-left: 1.1rem; margin: 0 0 1.6rem; }
+.note h3 { font-size: 1.0625rem; margin-bottom: .3rem; }
+.note p { margin: 0; font-size: 1rem; color: var(--ink-2); }
+
+.role { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 2.5rem; align-items: start; }
+.split { display: grid; grid-template-columns: 1.25fr 1fr; gap: 0 1.75rem; margin-top: 1.6rem; }
+.split h3 { padding-bottom: .55rem; border-bottom: 1px solid var(--ink); }
+.split ul { list-style: none; margin: 0; padding: 0; }
+.split li { padding: .55rem 0; border-bottom: 1px solid var(--rule); line-height: 1.4; }
+
+/* flights: a test log, one row per flight, same four columns every time */
+.flight { padding: 1.75rem 0 2.25rem; border-top: 1px solid var(--rule); }
+.flight:first-of-type { border-top: 0; padding-top: .75rem; }
+.flight .when { color: var(--ink-2); margin: .3rem 0 0; }
+.log { display: grid; grid-template-columns: .8fr 1.15fr 1.25fr 1.1fr; gap: 0 1.75rem; margin: 1.1rem 0 1.5rem; }
+.log dt { font-weight: 700; }
+.log dd { margin: .15rem 0 0; font-size: 1.0625rem; line-height: 1.48; }
+.media { display: flex; gap: 1.5rem; align-items: flex-start; }
+.media.narrow { max-width: 900px; }
+.media figure { flex: var(--r) 1 0; min-width: 0; }
+.media img, .media video { width: 100%; aspect-ratio: var(--r); object-fit: cover; background: var(--wash); }
+.media picture img { object-fit: contain; background: #fff; }
+
+.wide { margin: 1.5rem 0; }
+.wide img { width: 100%; }
+
+/* vehicle */
+.labelled { position: relative; container-type: inline-size; }
+.labelled span { position: absolute; top: 10%; font-size: 1rem; font-weight: 600; line-height: 1.2; transform: translateX(-50%); text-align: center; white-space: nowrap; background: #fff; padding: .2rem .5rem; }
+.labelled span::after { content: ""; position: absolute; left: 50%; top: 100%; height: var(--h); border-left: 1.5px solid var(--ink); }
+.trio { margin: 1.5rem 0 2rem; }
+.spec { border-collapse: collapse; width: 100%; max-width: 46rem; }
+.spec th, .spec td { text-align: left; vertical-align: top; padding: .5rem 1rem .5rem 0; border-bottom: 1px solid var(--rule); font-weight: 400; }
+.spec th { width: 9.5rem; font-weight: 700; }
+
+.links { list-style: none; margin: 0 0 1.25rem; padding: 0; max-width: 46rem; }
+.links li { padding: .75rem 0; border-bottom: 1px solid var(--rule); }
+.links a { font-weight: 650; }
+footer { border-top: 1px solid var(--rule); padding: 1.25rem 0 3rem; }
+footer p { margin: 0; }
+
+@media (max-width: 960px) {
+  .hero { grid-template-columns: minmax(0, 1fr) 270px; gap: 2rem; }
+  .proof { grid-template-columns: 230px minmax(0, 1fr); gap: 1.75rem; }
+  .intro div { grid-template-columns: 1fr; gap: .15rem; }
+  .three, .trio { flex-wrap: wrap; }
+  .three .plot, .trio figure:nth-child(2) { flex: 1 0 100%; } .three .plot picture { display: block; max-width: 34rem; }
+  .trio figure:nth-child(2) { order: 3; }
+  .log { grid-template-columns: 1fr 1fr; gap: 1rem 1.75rem; }
+  .role { grid-template-columns: 1fr; gap: 2rem; } .role > figure { max-width: 32rem; }
+}
+@media (max-width: 700px) {
+  .page { padding: 0 1rem; }
+  .masthead { padding: .8rem 0; }
+  .hero { grid-template-columns: 1.15fr 1fr; gap: 1.1rem .9rem; padding: 1.4rem 0 2rem; }
+  .hero h1, .intro div, .hero .figures { grid-column: 1 / -1; }
+  .hero .words, .hero .proof, .hero .intro { display: contents; }
+  .hero h1 { order: 1; } .intro div { order: 4; } .intro div:first-child { order: 2; padding-top: 0; border-top: 0; } .hero .clip { order: 3; } .hero .figures { order: 5; }
+  .intro div { padding: .9rem 0 0; } .hero .clip.square { grid-column: 2; }
+  .clock { display: block; } .clock span { display: block; }
+  .figures { gap: 0 1.25rem; } .figures dd { font-size: 1.25rem; }
+  section { padding-bottom: 2.5rem; }
+  .role, .split { grid-template-columns: 1fr; }
+  .split { gap: 1.5rem; } .role { gap: 1.75rem; }
+  .log { grid-template-columns: 1fr; gap: 0; }
+  .log dd { margin-bottom: .8rem; }
+  .media { flex-wrap: wrap; gap: 1.1rem .8rem; }
+  .media figcaption { font-size: .9375rem; line-height: 1.4; }
+  .media .roomy { display: none; }
+  .media .lone { flex: 1 0 100%; display: grid; grid-template-columns: 1.1fr 1fr; gap: .8rem; align-items: end; }
+  .media .plot, .trio figure:nth-child(2) { flex: 1 0 100%; }
+  .media picture img { aspect-ratio: var(--rp); }
+  .labelled span { font-size: .8125rem; top: 4%; padding: .1rem .35rem; }
+  .labelled br.phone { display: inline; }
+  .labelled span::after { height: calc(var(--h) + 1.05rem); }
+  .labelled .two::after { height: var(--h); }
+  .jump { display: grid; grid-template-columns: 1fr 1.3fr; }
+  .spec th { width: 6.75rem; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+.print-only, br.phone { display: none; }
+@media print {
+  body { font-size: 10.5pt; }
+  video, .clip button, .clock { display: none; }
+  .print-only { display: block; }
+  .hero { grid-template-columns: 1fr 170px; }
+  section { padding-bottom: 1rem; }
+  figure, .log, .spec tr, .flight h3 { break-inside: avoid; }
+  h2, h3, .when { break-after: avoid; }
+  a { color: inherit; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <p><strong>Beau Haeker</strong>, M.S. student in Aerospace Engineering, CU Boulder<br><span class="avail">Looking for a Summer 2027 internship. Available any time after April 23, 2027.</span></p>
+  <ul>
+    <li><a href="mailto:haekerbeau@gmail.com">haekerbeau@gmail.com</a></li>
+    <li><a href="https://www.linkedin.com/in/beauhaeker">LinkedIn</a></li>
+    <li><a href="https://github.com/beauhaeker">GitHub</a></li>
+  </ul>
+</header>
+
+<main>
+<div class="hero" id="top">
+  <div class="words">
+    <h1>A model rocket that steers itself</h1>
+    <dl class="intro">
+      <div><dt>The project</dt><dd>Most model rockets have fixed fins, so they can't steer. This one has four moving fins, and it used them to turn to a commanded pitch, yaw, and roll in flight and hold all three.</dd></div>
+      <div><dt>My role</dt><dd>I led a team of three that designed, built, and flew it in one school year. It was everyone's first rocketry project, so ejection charges, cold batteries, and sensor limits were all learned the hard way. I wrote the C++ flight simulation, the state estimation filter, and most of the flight code and attitude controller.</dd></div>
+      <div><dt>The result</dt><dd>It steered on all three axes on its fourth flight. The first crashed when its parachute failed to eject, the second proved the fix, and the third proved the moving fins. The fourth stopped a spin of over 650°/s in under a second, then settled within 10° of its commanded pitch, yaw, and roll for ~1.2 s, until it was too slow to steer. Each flight below lists what went wrong, why, and what came next.</dd></div>
+    </dl>
+  </div>
+  <figure class="clip">
+    <div class="frame">
+      <video data-loop id="hero-clip" src="media/flight-4.mp4" poster="img/flight-4-poster.jpg" width="720" height="1280" muted playsinline loop controls preload="metadata" aria-label="Flight 4 from liftoff to parachute. The smoke trail bends back and forth as the rocket oscillates, then the parachute opens."></video>
+      <img class="print-only" src="img/flight-4-poster.jpg" alt="Flight 4 leaving the pad" width="720" height="1280">
+      <button type="button" hidden>Pause</button>
+    </div>
+    <figcaption>
+      <span class="clock" id="clock" hidden><span id="clock-t">0.0 s</span><span id="clock-s">On the pad</span></span>
+      Flight 4, May 1, 2026. Times come from the flight log.
+    </figcaption>
+  </figure>
+  <div class="proof">
+    <figure class="clip square">
+      <div class="frame">
+        <video data-loop src="media/fins.mp4" poster="img/fins-poster.jpg" width="720" height="720" muted playsinline loop controls preload="none" aria-label="View from behind the rocket. Each of the four orange fins turns by itself, then all four turn together, one way and then the other."></video>
+        <img class="print-only" src="img/fins-poster.jpg" alt="Rear view of the rocket with all four fins turned" width="720" height="720">
+        <button type="button" hidden>Pause</button>
+      </div>
+      <figcaption>Each fin turns on its own servo.</figcaption>
+    </figure>
+    <dl class="figures">
+      <div><dt>February to May 2026</dt><dd>4 flights, 3 recovered</dd></div>
+      <div><dt>peak altitude on flight 4 (~935 ft)</dt><dd>~285 m</dd></div>
+      <div><dt>long, and ~1.05 kg with the control system</dt><dd>33.9 in</dd></div>
+      <div><dt>of hardware, start to finish</dt><dd>~$1,200</dd></div>
+    </dl>
+  </div>
+</div>
+
+<nav class="jump" aria-label="Sections">
+  <a href="#flights">Four flights</a>
+  <a href="#simulation">Simulation vs. flight</a>
+  <a href="#vehicle">The vehicle</a>
+  <a href="#code">Code and data</a>
+</nav>
+
+<section id="role">
+  <h2>What I did</h2>
+  <div class="role">
+    <div>
+      <p>Montana Tech has no aerospace program, so I came up with the concept and recruited the team myself. It became our senior design project.</p>
+      <div class="split">
+        <div>
+          <h3>I did</h3>
+          <ul>
+            <li>Led the project</li>
+            <li>Wrote the flight simulation</li>
+            <li>Wrote the state estimation filter, which tracks where the rocket is and which way it's pointing</li>
+            <li>Wrote most of the flight code and attitude controller, and did most of the tuning</li>
+            <li>Sized the vehicle, selected the motors, and designed the fins and avionics bay</li>
+            <li>Did the 3D printing and most of the bench testing</li>
+            <li>Traced the software failures to their causes</li>
+          </ul>
+        </div>
+        <div>
+          <h3>The team did</h3>
+          <ul>
+            <li>Planned the four test flights</li>
+            <li>Built and flew the vehicle</li>
+            <li>Designed the servo mount and the parachute system</li>
+            <li>Designed the airframe structure and avionics electronics with me</li>
+            <li>Chose the flight computer and sensors</li>
+            <li>Ground-tested the parachute ejection, and fixed it after flight 1</li>
+            <li>Found the control scheme, and wrote the rest of the controller and flight code</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <figure>
+      <img src="img/flight-3-landing.jpg" width="1200" height="900" loading="lazy" alt="Beau crouching on a hillside between the recovered rocket and its blue parachute">
+      <figcaption>Me with the vehicle and its parachute after flight 3. The vehicle is 33.9 in long.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="flights">
+  <h2>Four flights, one crash</h2>
+  <p>Each flight had to prove something before the team risked the next one. The first two had fixed fins, since the airframe and avionics needed to work before control was added.</p>
+
+  <article class="flight" id="flight-1">
+    <h3>Flight 1: crashed, with no parachute and no data</h3>
+    <p class="when">February 11, 2026, Estes F15 motor</p>
+    <dl class="log">
+      <div><dt>Goal</dt><dd>Prove the navigation, data logging, and parachute deployment.</dd></div>
+      <div><dt>Result</dt><dd>Liftoff and ascent were nominal, but the parachute failed to eject and the vehicle hit the ground at terminal velocity. The log file was empty.</dd></div>
+      <div><dt>Cause</dt><dd>The ejection charge was too weak to push the parachute out against the oncoming air. I traced the empty log to the same charge, as it drew enough current from a cold battery to restart the flight computer before the file closed.</dd></div>
+      <div><dt>Fix</dt><dd>The team switched to a stronger powder, as it was much more energetic in ground tests. The log file now closes before the charge fires, and a button locks out logging until it's pressed.</dd></div>
+    </dl>
+    <div class="media">
+      <figure class="roomy" style="--r:0.7500">
+        <img src="img/flight-1-on-stand.jpg" width="900" height="1200" loading="lazy" alt="The white and orange flight 1 rocket on its launch rail at sunrise">
+        <figcaption>Flight 1 on the pad, with the fixed fins and fin can I designed.</figcaption>
+      </figure>
+      <figure style="--r:0.7709">
+        <video src="media/flight-1.mp4" poster="img/flight-1-poster.jpg" width="720" height="934" muted playsinline controls preload="none" aria-label="Flight 1 climbing, tipping over, and falling to the ground with no parachute"></video>
+        <img class="print-only" src="img/flight-1-poster.jpg" width="720" height="934" alt="Flight 1 climbing with a thin smoke trail">
+        <figcaption>Flight 1 from just off the rail to impact. The parachute never appears.</figcaption>
+      </figure>
+      <figure style="--r:0.6627">
+        <img src="img/flight-1-wreck.jpg" width="900" height="1358" loading="lazy" alt="Broken orange avionics frame, loose circuit board, and scattered debris on a table">
+        <figcaption>What was left of the avionics.</figcaption>
+      </figure>
+    </div>
+  </article>
+
+  <article class="flight" id="flight-2">
+    <h3>Flight 2: good landing, bad data</h3>
+    <p class="when">February 25, 2026, Cesaroni F31 motor</p>
+    <dl class="log">
+      <div><dt>Goal</dt><dd>Repeat flight 1, since neither recovery nor logging had been proven.</dd></div>
+      <div><dt>Result</dt><dd>The parachute deployed, and the vehicle was recovered undamaged in ~15 mph wind with a full log.</dd></div>
+      <div><dt>Cause</dt><dd>The accelerometer was set to ±2 g by mistake, so launch acceleration was clipped. I found the error after the flight. Speed and position are calculated from that sensor, and thus both were invalid.</dd></div>
+      <div><dt>Fix</dt><dd>The range was corrected before flight 3. Recovery was proven, so the team moved on to the moving fins.</dd></div>
+    </dl>
+    <div class="media narrow">
+      <figure class="plot" style="--r:1.6667;--rp:1.2857">
+        <picture><source media="(max-width:700px)" srcset="img/flight-2-acceleration-phone.png" width="792" height="616"><img src="img/flight-2-acceleration.png" width="1100" height="660" loading="lazy" alt="Line plot of acceleration along the thrust axis. It sits flat at 19.6 m/s² for the first 1.8 seconds, then drops below zero."></picture>
+        <figcaption>The flat line is the clipping. The sensor stayed at its limit until the motor began to burn out at ~1.8 s.</figcaption>
+      </figure>
+      <figure class="lone" style="--r:0.8392">
+        <video src="media/flight-2.mp4" poster="img/flight-2-poster.jpg" width="720" height="858" muted playsinline controls preload="none" aria-label="Flight 2 climbing through cloud, then descending under its parachute"></video>
+        <img class="print-only" src="img/flight-2-poster.jpg" width="720" height="858" alt="Flight 2 under its parachute">
+        <figcaption>Flight 2 from just off the rail to parachute.</figcaption>
+      </figure>
+    </div>
+  </article>
+
+  <article class="flight" id="flight-3">
+    <h3>Flight 3: stopped the spin, missed the target</h3>
+    <p class="when">April 20, 2026, Aerotech G64 motor</p>
+    <dl class="log">
+      <div><dt>Goal</dt><dd>Prove the moving fins with a roll maneuver, as it was a low-risk way to load them in flight.</dd></div>
+      <div><dt>Result</dt><dd>Control engaged at 3.5 s and stopped a ~250°/s spin. Roll then leveled off ~15° short of its setpoint and drifted to ~30° short.</dd></div>
+      <div><dt>Cause</dt><dd>A software error kept resetting the PID integral term to zero, so the controller couldn't remove the remaining error. I found it in post-flight analysis.</dd></div>
+      <div><dt>Fix</dt><dd>Flight 4 used a different control scheme, so the team moved on to it instead of repeating the roll test. The fins had already held up in flight.</dd></div>
+    </dl>
+    <div class="media three">
+      <figure class="plot" style="--r:1.0638;--rp:.8182">
+        <picture><source media="(max-width:700px)" srcset="img/flight-3-roll-phone.png" width="792" height="968"><img src="img/flight-3-roll.png" width="1100" height="1034" loading="lazy" alt="Two plots of roll angle. The first shows the rocket spinning until control comes on at 3.5 seconds, then leveling off. The second zooms in and shows roll at 75 degrees drifting to 61 degrees, below the 90 degree setpoint."></picture>
+        <figcaption>Roll never settled on its 90° setpoint. The jump at the end is the ejection charge firing.</figcaption>
+      </figure>
+      <figure style="--r:0.7500">
+        <img src="img/beau-with-rocket.jpg" width="900" height="1200" loading="lazy" alt="Beau standing next to the rocket on its launch rail in a field with patches of snow">
+        <figcaption>Me with the flight 3 vehicle on its launch rail.</figcaption>
+      </figure>
+      <figure style="--r:0.7045">
+        <video src="media/flight-3.mp4" poster="img/flight-3-poster.jpg" width="720" height="1022" muted playsinline controls preload="none" aria-label="Flight 3 lifting off and climbing into cloud"></video>
+        <img class="print-only" src="img/flight-3-poster.jpg" width="720" height="1022" alt="Flight 3 climbing off the pad">
+        <figcaption>The first ~3.5 s of flight 3.</figcaption>
+      </figure>
+    </div>
+  </article>
+
+  <article class="flight" id="flight-4">
+    <h3>Flight 4: reached its commanded attitude, then ran out of speed</h3>
+    <p class="when">May 1, 2026, Aerotech G64 motor</p>
+    <dl class="log">
+      <div><dt>Goal</dt><dd>Hold a commanded pitch, yaw, and roll at the same time.</dd></div>
+      <div><dt>Result</dt><dd>Control engaged at 1.5 s and stopped a spin of over 650°/s in under a second, but all three axes then oscillated. All three were within 10° of the command at the same time from ~6.2 to ~7.4 s.</dd></div>
+      <div><dt>Cause</dt><dd>The hold ended because the vehicle was coasting. By 7.5 s it had slowed from a peak of ~66 m/s to ~13 m/s, which left the fins with ~4% of the force they had at peak speed.</dd></div>
+      <div><dt>Next</dt><dd>It took longer to settle than it should have, since the fins made less force than I'd simulated. The two are compared <a href="#simulation">in the next section</a>.</dd></div>
+    </dl>
+    <div class="media narrow">
+      <figure style="--r:0.5625">
+        <img src="img/flight-4-smoke-trail.jpg" width="1080" height="1920" loading="lazy" alt="White smoke trail curving back and forth against a blue sky">
+        <figcaption>~2.6 s into flight 4. The oscillation was visible from the ground.</figcaption>
+      </figure>
+      <figure style="--r:1.2000">
+        <img src="img/flight-4-recovered.jpg" width="1200" height="1000" loading="lazy" alt="The rocket body lying in tall grass after landing">
+        <figcaption>Flight 4 after recovery. It landed on the side of a hill, which damaged two fins.</figcaption>
+      </figure>
+    </div>
+  </article>
+</section>
+
+<section id="simulation">
+  <h2>My simulation settled in ~1.1 s. The rocket took ~2.5 s.</h2>
+  <p>I wrote a 6DOF simulation in C++ (RK4, 1 ms steps) because the attitude controller had to be tuned before it flew, and I did most of that tuning. I sized the body to match a NACA wind tunnel model, as this let me use measured aerodynamics for it. The fins use empirical equations.</p>
+  <figure class="wide">
+    <picture><source media="(max-width:700px)" srcset="img/flight-4-attitude-phone.png" width="880" height="1760"><img src="img/flight-4-attitude.png" width="2200" height="1672" loading="lazy" alt="Three plots of pitch, yaw, and roll error against time. The simulation is gray until its control turns on at 3.73 seconds, then orange, and every axis is within 10 degrees by about 4.8 seconds. Flight 4, in blue, oscillates and is within 10 degrees on every axis from 6.2 to 7.4 seconds, shown as a shaded band, then drifts away."></picture>
+    <figcaption>Zero means the vehicle is exactly at its command. Compare the two lines from 3.73 s, when control was on in both.</figcaption>
+  </figure>
+  <div class="note">
+    <h3>How I compared them</h3>
+    <p>I started the simulation from the state flight 4 logged at 2.23 s, as this skips the launch rail and other launch effects. Its control turns on 1.5 s later. A line that leaves the top returns at the bottom, since 180° and −180° are the same angle. These angles are poorly defined when the vehicle points straight up, so the early swings look larger than the real motion.</p>
+  </div>
+  <p>At 3.73 s, control was engaged in both and both were over 100° off in roll. The simulation brought every axis within 10° in ~1.1 s, while the real vehicle took ~2.5 s.</p>
+  <p>The simulated dynamics matched analytical solutions to ~0.01% and a Simulink model to within 1.5%, so I don't think the integration is at fault. The flight data showed me that the fins made less force than my model predicted.</p>
+  <p>The leading theory is that I didn't account for tip vortices. My model corrects each fin's lift for its finite span, but it applies that correction the same way to every strip of the fin, so the loss near the tips is missing. I assumed it would be small at small deflection angles, and I haven't yet proven that it's the cause.</p>
+  <p>The next step is to replace the empirical fin equations with a vortex lattice model, since it solves for how lift varies along the span. Simulating flight 4 again with it should show whether the gap closes.</p>
+</section>
+
+<section id="vehicle">
+  <h2>The vehicle</h2>
+  <p>I knew there was a minimum scale that would make this project practical, so I sized the vehicle for an F-class motor or larger and 1 caliber of stability. The servos had to fit beside that motor, and thus a 3 in tube was the smallest common size that worked. The length came from matching a NACA wind tunnel model's proportions.</p>
+  <figure>
+    <div class="labelled">
+      <img src="img/rocket-on-stands.jpg" width="1700" height="902" loading="lazy" alt="The finished rocket lying on printed stands: orange nosecone, white tube body, and four orange fins">
+      <span style="left:17%;--h:calc(14.8cqw - 1.7rem)">Nosecone</span>
+      <span class="two" style="left:48.7%;--h:calc(13.4cqw - 1.7rem)">Avionics bay,<br class="phone"> door off</span>
+      <span style="left:86.5%;--h:calc(9.8cqw - 1.7rem)">Moving fins</span>
+    </div>
+    <figcaption>For flight 4, the nosecone's mass was raised from 15 g to 172 g with print settings. It wasn't strictly needed, as flight 3 flew without the extra mass, but the team wanted more stability for the 3-axis controlled flight.</figcaption>
+  </figure>
+  <div class="media trio">
+    <figure style="--r:1.0000">
+      <img src="img/fin-mount.jpg" width="1000" height="1000" loading="lazy" alt="Close-up of the tail, showing two orange fins and the round hubs that attach them through the body tube">
+      <figcaption>I designed the fins and how they attach to the servos. Each one turns on a hub driven by its own micro servo inside the tube.</figcaption>
+    </figure>
+    <figure class="plot" style="--r:1.7442">
+      <img src="img/bench-test.jpg" width="1500" height="860" loading="lazy" alt="Avionics frame wired to servo connectors on a desk, next to the orange motor mount and a loose printed fin">
+      <figcaption>Bench testing the electronics before flight 3. I designed the printed avionics bay (right) and ran most of the bench tests.</figcaption>
+    </figure>
+    <figure style="--r:0.7500">
+      <img src="img/flight-computer.jpg" width="900" height="1200" loading="lazy" alt="Teensy 4.1 microcontroller on a perfboard, mounted in an orange printed frame">
+      <figcaption>The team chose the Teensy 4.1 since it's fast enough for the attitude math and has an SD card slot.</figcaption>
+    </figure>
+  </div>
+  <table class="spec">
+    <tr><th scope="row">Size</th><td>33.9 in long, 3.1 in body diameter</td></tr>
+    <tr><th scope="row">Mass</th><td>~1.05 kg with the control system</td></tr>
+    <tr><th scope="row">Motor</th><td>I selected the Aerotech G64 for flights 3 and 4, as the control system added enough mass to need more thrust.</td></tr>
+    <tr><th scope="row">Structure</th><td>Kraft paper tube with 3D printed parts. I used M3 screws instead of glue so it could be taken apart between flights.</td></tr>
+    <tr><th scope="row">Backup recovery</th><td>I assembled a separate altimeter with its own battery and ejection charge, in case the flight computer failed. It didn't fire on flight 2, as a capacitor had sheared off in the flight 1 crash.</td></tr>
+    <tr><th scope="row">Sensors</th><td>LSM6DSOX accelerometer and gyro, LIS3MDL magnetometer, DPS310 barometer</td></tr>
+    <tr><th scope="row">Data logging</th><td>Designed for 200 Hz. Flight 4 averaged ~178 Hz.</td></tr>
+  </table>
+</section>
+
+<section id="results">
+  <h2>Goals and results</h2>
+  <p>The team set four goals. Two were met in flight, one was verified in simulation, and one was missed.</p>
+  <p>Flight 4 showed control authority in pitch, yaw, and roll, but only after the oscillations damped out. Those oscillations are why it missed the goal of a damping ratio over 0.7.</p>
+  <p>It also beat the goal of 30 m of cross-range. The flight computer's position estimate puts it ~76 m from the pad by its peak. Its pitch-over was commanded toward the north, and its path swung from nearly due west to within 20° of north after control turned on.</p>
+  <p>The last goal was to measure attitude within 2.5°. The team knew from the start that this couldn't be checked in flight, as an absolute measurement is very difficult to get on a project this size, so verifying it in simulation was always the plan. I did that by adding artificial noise and bias to the sensor readings of the state estimation filter (an MEKF). It stayed within 2° of the true attitude over 15 s, while flight 4 took ~8.3 s to reach its peak. In flight, its output was only compared with video by eye.</p>
+</section>
+
+<section id="code">
+  <h2>Code, data, and credits</h2>
+  <ul class="links">
+    <li><a href="https://github.com/beauhaeker/Rocket-Simulation">Rocket-Simulation</a><br>The C++ flight simulation I wrote: equations of motion, body and fin aerodynamics, and motor.</li>
+    <li><a href="https://github.com/beauhaeker/Rocket-Flight-Code">Rocket-Flight-Code</a><br>The flight computer's sensors, logging, flight sequencing, and parachute deployment. I wrote most of it. This is the flight 2 version, so it still has the ±2 g setting that clipped the data.</li>
+    <li><a href="data/flight-2.csv" download>Flight 2 data (CSV, 41 KB)</a><br>Time in seconds, acceleration on three axes in m/s² (z is the thrust axis), and height above the pad from the barometer in meters.</li>
+  </ul>
+  <p>The state estimation filter and attitude controller are left out because of export controls.</p>
+  <p>I built this with two teammates. Andrew Mioduchowski designed the servo mount and the parachute ejection system, and worked on the airframe structure with me. Marty McGrath designed the avionics hardware with me and collaborated on the flight code.</p>
+  <p>Bryce Hill, Nathan Huft, and Gloyd Simmons advised the project.</p>
+</section>
+</main>
+
+<footer>
+  <p>Beau Haeker: <a href="mailto:haekerbeau@gmail.com">haekerbeau@gmail.com</a>, <a href="https://www.linkedin.com/in/beauhaeker">LinkedIn</a>, <a href="https://github.com/beauhaeker">GitHub</a></p>
+</footer>
+</div>
+
+<script>
+(function () {
+  var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Looping clips: play only while on screen, and always with a pause button.
+  document.querySelectorAll('video[data-loop]').forEach(function (v) {
+    var b = v.parentNode.querySelector('button'), stopped = calm;
+    function label() { b.textContent = v.paused ? 'Play' : 'Pause'; }
+    function go() { var p = v.play(); if (p && p.catch) p.catch(label); }
+    v.removeAttribute('controls');
+    b.hidden = false;
+    label();
+    v.addEventListener('play', label);
+    v.addEventListener('pause', label);
+    b.addEventListener('click', function () { stopped = !v.paused; if (stopped) v.pause(); else go(); });
+    if (!('IntersectionObserver' in window)) { if (!stopped) go(); return; }
+    new IntersectionObserver(function (e) {
+      if (e[e.length - 1].isIntersecting) { if (!stopped) go(); } else v.pause();
+    }, { threshold: 0.2 }).observe(v);
+  });
+
+  // Flight clock under the top clip.
+  var v = document.getElementById('hero-clip'), clock = document.getElementById('clock');
+  var ct = document.getElementById('clock-t'), cs = document.getElementById('clock-s');
+  var LIFTOFF = 0.47;   // seconds into the clip when the rocket leaves the pad
+  var phases = [        // flight-log times, seconds after liftoff
+    [-1, 'On the pad'], [0, 'Climbing, control off'], [1.5, 'Control on, settling'],
+    [6.2, 'Within 10° of its command'], [7.4, 'Too slow for the fins to work'], [9, 'Parachute out']
+  ];
+  clock.hidden = false;
+  function tick() {
+    var t = v.currentTime - LIFTOFF, s = phases[0][1];
+    for (var i = 0; i < phases.length; i++) if (t >= phases[i][0]) s = phases[i][1];
+    ct.textContent = Math.max(0, t).toFixed(1) + ' s';
+    if (cs.textContent !== s) cs.textContent = s;
+    if (!v.paused) requestAnimationFrame(tick);
+  }
+  v.addEventListener('play', tick);
+  v.addEventListener('seeked', tick);
+})();
+</script>
+</body>
+</html>
