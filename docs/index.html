@@ -419,7 +419,7 @@ footer p { margin: 0; }
     <tr><th scope="row">Structure</th><td>Kraft paper tube with 3D printed parts. I used M3 screws instead of glue so it could be taken apart between flights.</td></tr>
     <tr><th scope="row">Backup recovery</th><td>I assembled a separate altimeter with its own battery and ejection charge, in case the flight computer failed. It didn't fire on flight 2, as a capacitor had sheared off in the flight 1 crash.</td></tr>
     <tr><th scope="row">Sensors</th><td>LSM6DSOX accelerometer and gyro, LIS3MDL magnetometer, DPS310 barometer</td></tr>
-    <tr><th scope="row">Data logging</th><td>Designed for 200 Hz. Flight 4 averaged ~178 Hz.</td></tr>
+    <tr><th scope="row">Data logging</th><td>Designed for 200 Hz. Flight 4 averaged ~179 Hz.</td></tr>
   </table>
 </section>
 
@@ -437,8 +437,9 @@ footer p { margin: 0; }
     <li><a href="https://github.com/beauhaeker/Rocket-Simulation">Rocket-Simulation</a><br>The C++ flight simulation I wrote: equations of motion, body and fin aerodynamics, and motor.</li>
     <li><a href="https://github.com/beauhaeker/Rocket-Flight-Code">Rocket-Flight-Code</a><br>The flight computer's sensors, logging, flight sequencing, and parachute deployment. I wrote most of it. This is the flight 2 version, so it still has the ±2 g setting that clipped the data.</li>
     <li><a href="data/flight-2.csv" download>Flight 2 data (CSV, 41 KB)</a><br>Time in seconds, acceleration on three axes in m/s² (z is the thrust axis), and height above the pad from the barometer in meters.</li>
+    <li><a href="data/flight-3.csv" download>Flight 3 data (CSV, 141 KB)</a> and <a href="data/flight-4.csv" download>flight 4 data (CSV, 149 KB)</a><br>The same columns (x is the thrust axis on these flights), plus the flight computer's estimates of position in meters, velocity in m/s, and pitch, yaw, and roll in radians. Straight up is a pitch of about −1.57.</li>
   </ul>
-  <p>The state estimation filter and attitude controller are left out because of export controls.</p>
+  <p>The state estimation filter, attitude controller, and control data are left out because of export controls.</p>
   <p>I built this with two teammates. Andrew Mioduchowski designed the servo mount and the parachute ejection system, and worked on the airframe structure with me. Marty McGrath designed the avionics hardware with me and collaborated on the flight code.</p>
   <p>Bryce Hill, Nathan Huft, and Gloyd Simmons advised the project.</p>
 </section>
